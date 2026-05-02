@@ -21,43 +21,192 @@ BORDER_CORNER_TR = '┐'
 BORDER_CORNER_BL = '└'
 BORDER_CORNER_BR = '┘'
 
+SCORE_MULTIPLIERS = {1: 100, 2: 300, 3: 500, 4: 800}
+
+
+# ============================================================================
+# 标准俄罗斯方块形状定义（SRS - 超级旋转系统）
+# ============================================================================
+
 TETROMINOES = {
     'I': [
-        [[1, 1, 1, 1]],
-        [[1], [1], [1], [1]]
+        [
+            [0, 0, 0, 0],
+            [1, 1, 1, 1],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ],
+        [
+            [0, 0, 1, 0],
+            [0, 0, 1, 0],
+            [0, 0, 1, 0],
+            [0, 0, 1, 0]
+        ],
+        [
+            [0, 0, 0, 0],
+            [0, 0, 0, 0],
+            [1, 1, 1, 1],
+            [0, 0, 0, 0]
+        ],
+        [
+            [0, 1, 0, 0],
+            [0, 1, 0, 0],
+            [0, 1, 0, 0],
+            [0, 1, 0, 0]
+        ]
     ],
+    
     'O': [
-        [[1, 1], [1, 1]]
+        [
+            [1, 1],
+            [1, 1]
+        ]
     ],
+    
     'T': [
-        [[0, 1, 0], [1, 1, 1]],
-        [[1, 0], [1, 1], [1, 0]],
-        [[1, 1, 1], [0, 1, 0]],
-        [[0, 1], [1, 1], [0, 1]]
+        [
+            [0, 1, 0],
+            [1, 1, 1],
+            [0, 0, 0]
+        ],
+        [
+            [0, 1, 0],
+            [0, 1, 1],
+            [0, 1, 0]
+        ],
+        [
+            [0, 0, 0],
+            [1, 1, 1],
+            [0, 1, 0]
+        ],
+        [
+            [0, 1, 0],
+            [1, 1, 0],
+            [0, 1, 0]
+        ]
     ],
+    
     'S': [
-        [[0, 1, 1], [1, 1, 0]],
-        [[1, 0], [1, 1], [0, 1]]
+        [
+            [0, 1, 1],
+            [1, 1, 0],
+            [0, 0, 0]
+        ],
+        [
+            [0, 1, 0],
+            [0, 1, 1],
+            [0, 0, 1]
+        ],
+        [
+            [0, 0, 0],
+            [0, 1, 1],
+            [1, 1, 0]
+        ],
+        [
+            [1, 0, 0],
+            [1, 1, 0],
+            [0, 1, 0]
+        ]
     ],
+    
     'Z': [
-        [[1, 1, 0], [0, 1, 1]],
-        [[0, 1], [1, 1], [1, 0]]
+        [
+            [1, 1, 0],
+            [0, 1, 1],
+            [0, 0, 0]
+        ],
+        [
+            [0, 0, 1],
+            [0, 1, 1],
+            [0, 1, 0]
+        ],
+        [
+            [0, 0, 0],
+            [1, 1, 0],
+            [0, 1, 1]
+        ],
+        [
+            [0, 1, 0],
+            [1, 1, 0],
+            [1, 0, 0]
+        ]
     ],
+    
     'J': [
-        [[1, 0, 0], [1, 1, 1]],
-        [[1, 1], [1, 0], [1, 0]],
-        [[1, 1, 1], [0, 0, 1]],
-        [[0, 1], [0, 1], [1, 1]]
+        [
+            [1, 0, 0],
+            [1, 1, 1],
+            [0, 0, 0]
+        ],
+        [
+            [0, 1, 1],
+            [0, 1, 0],
+            [0, 1, 0]
+        ],
+        [
+            [0, 0, 0],
+            [1, 1, 1],
+            [0, 0, 1]
+        ],
+        [
+            [0, 1, 0],
+            [0, 1, 0],
+            [1, 1, 0]
+        ]
     ],
+    
     'L': [
-        [[0, 0, 1], [1, 1, 1]],
-        [[1, 0], [1, 0], [1, 1]],
-        [[1, 1, 1], [1, 0, 0]],
-        [[1, 1], [0, 1], [0, 1]]
+        [
+            [0, 0, 1],
+            [1, 1, 1],
+            [0, 0, 0]
+        ],
+        [
+            [0, 1, 0],
+            [0, 1, 0],
+            [0, 1, 1]
+        ],
+        [
+            [0, 0, 0],
+            [1, 1, 1],
+            [1, 0, 0]
+        ],
+        [
+            [1, 1, 0],
+            [0, 1, 0],
+            [0, 1, 0]
+        ]
     ]
 }
 
-SCORE_MULTIPLIERS = {1: 100, 2: 300, 3: 500, 4: 800}
+
+# ============================================================================
+# SRS 墙踢偏移表 (Wall Kick Offsets)
+# ============================================================================
+
+WALL_KICKS = {
+    'JLSTZ': [
+        [(0, 0), (-1, 0), (-1, 1), (0, -2), (-1, -2)],
+        [(0, 0), (1, 0), (1, -1), (0, 2), (1, 2)],
+        [(0, 0), (1, 0), (1, 1), (0, -2), (1, -2)],
+        [(0, 0), (-1, 0), (-1, -1), (0, 2), (-1, 2)]
+    ],
+    'I': [
+        [(0, 0), (-2, 0), (1, 0), (-2, -1), (1, 2)],
+        [(0, 0), (-1, 0), (2, 0), (-1, 2), (2, -1)],
+        [(0, 0), (2, 0), (-1, 0), (2, 1), (-1, -2)],
+        [(0, 0), (1, 0), (-2, 0), (1, -2), (-2, 1)]
+    ]
+}
+
+ROTATION_STATE_OFFSETS = {
+    'I': [
+        [(0, 0), (0, 0), (0, 0), (0, 0)],
+        [(0, 1), (-1, 1), (-1, 0), (0, 0)],
+        [(-1, 1), (-1, -1), (0, -1), (0, 0)],
+        [(-1, 0), (0, 0), (0, 0), (0, 0)]
+    ]
+}
 
 
 # ============================================================================
@@ -90,12 +239,6 @@ def is_valid_board_position(board_width, board_height, x, y):
     return 0 <= x < board_width and 0 <= y < board_height
 
 
-def is_position_occupied(board, x, y):
-    if 0 <= y < len(board) and 0 <= x < len(board[0]):
-        return board[y][x] != 0
-    return False
-
-
 def check_piece_collision(board, board_width, board_height, piece, piece_x, piece_y):
     width, height = get_piece_dimensions(piece)
     
@@ -110,8 +253,31 @@ def check_piece_collision(board, board_width, board_height, piece, piece_x, piec
                 if by >= board_height:
                     return True
                 
-                if by >= 0 and is_position_occupied(board, bx, by):
+                if by >= 0:
+                    if by < len(board) and bx < len(board[0]):
+                        if board[by][bx] != 0:
+                            return True
+    
+    return False
+
+
+def check_ghost_collision(board, board_width, board_height, piece, piece_x, piece_y):
+    width, height = get_piece_dimensions(piece)
+    
+    for row in range(height):
+        for col in range(width):
+            if piece[row][col] == 1:
+                bx, by = piece_to_board_coords(piece_x, piece_y, row, col)
+                
+                if bx < 0 or bx >= board_width:
                     return True
+                
+                if by >= board_height:
+                    return True
+                
+                if by >= 0 and by < len(board) and bx < len(board[0]):
+                    if board[by][bx] != 0:
+                        return True
     
     return False
 
@@ -195,6 +361,16 @@ def get_piece_rotation_count(piece_type):
     return len(TETROMINOES[piece_type])
 
 
+def get_wall_kicks(piece_type, from_rotation, to_rotation):
+    if piece_type == 'O':
+        return [(0, 0)]
+    
+    kick_table = 'I' if piece_type == 'I' else 'JLSTZ'
+    kicks = WALL_KICKS[kick_table][from_rotation % 4]
+    
+    return kicks
+
+
 # ============================================================================
 # 渲染模块
 # ============================================================================
@@ -207,6 +383,18 @@ def build_border_line(width, is_top=True):
         return BORDER_CORNER_BL + BORDER_HORIZONTAL * total_width + BORDER_CORNER_BR
 
 
+def calculate_ghost_position(board, board_width, board_height, piece, piece_x, piece_y):
+    ghost_y = piece_y
+    
+    while not check_ghost_collision(
+        board, board_width, board_height,
+        piece, piece_x, ghost_y + 1
+    ):
+        ghost_y += 1
+    
+    return ghost_y
+
+
 def build_board_display(board, board_width, board_height,
                       current_piece, current_x, current_y):
     display_lines = []
@@ -214,18 +402,31 @@ def build_board_display(board, board_width, board_height,
     display_lines.append(build_border_line(board_width, is_top=True))
     
     falling_cells = set()
+    ghost_cells = set()
+    
     if current_piece is not None:
         cells = get_occupied_cells(current_piece, current_x, current_y)
         falling_cells = set(cells)
+        
+        ghost_y = calculate_ghost_position(
+            board, board_width, board_height,
+            current_piece, current_x, current_y
+        )
+        if ghost_y != current_y:
+            ghost_cells_list = get_occupied_cells(current_piece, current_x, ghost_y)
+            ghost_cells = set(ghost_cells_list) - falling_cells
     
     for row_idx in range(board_height):
         line_parts = [BORDER_VERTICAL]
         
         for col_idx in range(board_width):
             cell_value = board[row_idx][col_idx]
+            cell_pos = (col_idx, row_idx)
             
-            if (col_idx, row_idx) in falling_cells:
+            if cell_pos in falling_cells:
                 line_parts.append(FALLING_BLOCK)
+            elif cell_pos in ghost_cells:
+                line_parts.append('··')
             elif cell_value != 0:
                 line_parts.append(STACKED_BLOCK)
             else:
@@ -242,25 +443,31 @@ def build_board_display(board, board_width, board_height,
 def build_next_piece_display(piece, piece_type):
     display_lines = []
     display_lines.append("  下一个方块:")
-    display_lines.append("  " + "─" * 8)
+    display_lines.append("  " + "─" * 10)
     
     if piece is None:
-        display_lines.append("  (空")
+        display_lines.append("  │        │")
+        display_lines.append("  │  (空)  │")
+        display_lines.append("  │        │")
+        display_lines.append("  " + "─" * 10)
         return display_lines
     
     width, height = get_piece_dimensions(piece)
     
-    for row in range(height):
+    display_height = 4
+    display_width = 4
+    
+    for row in range(display_height):
         line_parts = ["  │"]
-        for col in range(width):
-            if piece[row][col] == 1:
+        for col in range(display_width):
+            if row < height and col < width and piece[row][col] == 1:
                 line_parts.append(FALLING_BLOCK)
             else:
-                line_parts.append(EMPTY_CHAR)
+                line_parts.append('  ')
         line_parts.append("│")
         display_lines.append(''.join(line_parts))
     
-    display_lines.append("  " + "─" * 8)
+    display_lines.append("  " + "─" * 10)
     return display_lines
 
 
@@ -348,11 +555,27 @@ class TetrisGame:
         
         self.score = 0
         self.game_over = False
+        self.final_score = 0
     
     def _init_next_piece(self):
         if self.next_piece is None:
             self.next_piece_type = get_random_piece_type()
             self.next_piece = get_piece_rotation(self.next_piece_type, 0)
+    
+    def get_spawn_position(self, piece_type):
+        first_rotation = get_piece_rotation(piece_type, 0)
+        width, height = get_piece_dimensions(first_rotation)
+        
+        spawn_x = (self.board_width - width) // 2
+        
+        if piece_type == 'I':
+            spawn_y = -1
+        elif piece_type == 'O':
+            spawn_y = 0
+        else:
+            spawn_y = 0
+        
+        return spawn_x, spawn_y
     
     def spawn_new_piece(self):
         self._init_next_piece()
@@ -361,9 +584,7 @@ class TetrisGame:
         self.current_rotation = 0
         self.current_piece = get_piece_rotation(self.current_piece_type, self.current_rotation)
         
-        width, _ = get_piece_dimensions(self.current_piece)
-        self.current_x = (self.board_width - width) // 2
-        self.current_y = 0
+        self.current_x, self.current_y = self.get_spawn_position(self.current_piece_type)
         
         self.next_piece_type = get_random_piece_type()
         self.next_piece = get_piece_rotation(self.next_piece_type, 0)
@@ -372,17 +593,31 @@ class TetrisGame:
             self.board, self.board_width, self.board_height,
             self.current_piece, self.current_x, self.current_y
         ):
-            self.game_over = True
+            self._end_game()
+    
+    def _end_game(self):
+        self.game_over = True
+        self.final_score = self.score
     
     def lock_current_piece(self):
         cells = get_occupied_cells(self.current_piece, self.current_x, self.current_y)
         
+        has_out_of_bounds = False
         for bx, by in cells:
+            if by < 0:
+                has_out_of_bounds = True
+                break
             if 0 <= by < self.board_height and 0 <= bx < self.board_width:
                 self.board[by][bx] = self.current_piece_type
         
+        if has_out_of_bounds:
+            self._end_game()
+            return
+        
         self.clear_complete_lines()
-        self.spawn_new_piece()
+        
+        if not self.game_over:
+            self.spawn_new_piece()
     
     def clear_complete_lines(self):
         complete_lines = find_complete_lines(self.board, self.board_width)
@@ -398,6 +633,9 @@ class TetrisGame:
         self.score += calculate_score(lines_cleared)
     
     def move_left(self):
+        if self.game_over:
+            return False
+        
         if not check_piece_collision(
             self.board, self.board_width, self.board_height,
             self.current_piece, self.current_x - 1, self.current_y
@@ -407,6 +645,9 @@ class TetrisGame:
         return False
     
     def move_right(self):
+        if self.game_over:
+            return False
+        
         if not check_piece_collision(
             self.board, self.board_width, self.board_height,
             self.current_piece, self.current_x + 1, self.current_y
@@ -416,6 +657,9 @@ class TetrisGame:
         return False
     
     def move_down(self):
+        if self.game_over:
+            return False
+        
         if not check_piece_collision(
             self.board, self.board_width, self.board_height,
             self.current_piece, self.current_x, self.current_y + 1
@@ -425,32 +669,40 @@ class TetrisGame:
         return False
     
     def rotate(self):
-        rotation_count = get_piece_rotation_count(self.current_piece_type)
-        next_rotation = (self.current_rotation + 1) % rotation_count
-        next_piece = get_piece_rotation(self.current_piece_type, next_rotation)
+        if self.game_over:
+            return False
         
-        if not check_piece_collision(
-            self.board, self.board_width, self.board_height,
-            next_piece, self.current_x, self.current_y
-        ):
-            self.current_piece = next_piece
-            self.current_rotation = next_rotation
+        if self.current_piece_type == 'O':
             return True
         
-        wall_kicks = [-1, 1, -2, 2]
-        for kick in wall_kicks:
+        rotation_count = get_piece_rotation_count(self.current_piece_type)
+        from_rotation = self.current_rotation
+        to_rotation = (self.current_rotation + 1) % rotation_count
+        
+        next_piece = get_piece_rotation(self.current_piece_type, to_rotation)
+        
+        wall_kicks = get_wall_kicks(self.current_piece_type, from_rotation, to_rotation)
+        
+        for kick_x, kick_y in wall_kicks:
+            test_x = self.current_x + kick_x
+            test_y = self.current_y - kick_y
+            
             if not check_piece_collision(
                 self.board, self.board_width, self.board_height,
-                next_piece, self.current_x + kick, self.current_y
+                next_piece, test_x, test_y
             ):
                 self.current_piece = next_piece
-                self.current_rotation = next_rotation
-                self.current_x += kick
+                self.current_rotation = to_rotation
+                self.current_x = test_x
+                self.current_y = test_y
                 return True
         
         return False
     
     def hard_drop(self):
+        if self.game_over:
+            return
+        
         while self.move_down():
             pass
         self.lock_current_piece()
@@ -473,6 +725,7 @@ class TetrisGame:
     def process_input(self, choice):
         if choice == 'q':
             print("\n游戏已退出。")
+            self.final_score = self.score
             return False
         
         elif choice == '1':
@@ -505,7 +758,7 @@ class TetrisGame:
         
         if self.game_over:
             self.render()
-            render_game_over(self.score)
+            render_game_over(self.final_score)
 
 
 # ============================================================================
