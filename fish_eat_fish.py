@@ -203,22 +203,44 @@ class Game:
     def move_player(self):
         dx = 0
         dy = 0
+        half_size = self.player.size / 2
+        
+        input_dx = 0
+        input_dy = 0
         
         if self.keys['Up']:
-            dy -= self.player.speed
+            input_dy -= 1
         if self.keys['Down']:
-            dy += self.player.speed
+            input_dy += 1
         if self.keys['Left']:
-            dx -= self.player.speed
+            input_dx -= 1
         if self.keys['Right']:
-            dx += self.player.speed
+            input_dx += 1
+        
+        near_left = self.player.x - half_size <= 5
+        near_right = self.player.x + half_size >= self.width - 5
+        near_top = self.player.y - half_size <= 5
+        near_bottom = self.player.y + half_size >= self.height - 5
+        
+        if near_left and input_dx < 0:
+            input_dx = 0
+        if near_right and input_dx > 0:
+            input_dx = 0
+        if near_top and input_dy < 0:
+            input_dy = 0
+        if near_bottom and input_dy > 0:
+            input_dy = 0
+        
+        if input_dx != 0 or input_dy != 0:
+            input_length = math.sqrt(input_dx * input_dx + input_dy * input_dy)
+            if input_length > 0:
+                dx = (input_dx / input_length) * self.player.speed
+                dy = (input_dy / input_length) * self.player.speed
             
-        if dx != 0 or dy != 0:
             self.player.direction = math.atan2(dy, dx)
-            self.player.x += math.cos(self.player.direction) * self.player.speed
-            self.player.y += math.sin(self.player.direction) * self.player.speed
+            self.player.x += dx
+            self.player.y += dy
             
-            half_size = self.player.size / 2
             if self.player.x - half_size < 0:
                 self.player.x = half_size
                 self.player.direction = math.pi - self.player.direction
