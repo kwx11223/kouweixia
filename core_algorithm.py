@@ -1,5 +1,6 @@
 import random
-from dataclasses import dataclass, field
+from collections import deque
+from dataclasses import dataclass
 from enum import Enum
 from typing import List, Tuple, Set
 
@@ -36,7 +37,14 @@ class BoardAlgorithm:
         return neighbors
     
     @staticmethod
-    def generate_mine_positions(
+    def _fisher_yates_shuffle_inplace(arr: List) -> None:
+        n = len(arr)
+        for i in range(n - 1, 0, -1):
+            j = random.randint(0, i)
+            arr[i], arr[j] = arr[j], arr[i]
+    
+    @staticmethod
+    def generate_mine_positions_fisher_yates(
         rows: int, 
         cols: int, 
         mine_count: int,
@@ -55,10 +63,27 @@ class BoardAlgorithm:
         if rows <= 0 or cols <= 0:
             raise ValueError(f"棋盘尺寸必须大于0，当前: {rows}x{cols}")
         
-        all_positions = {(r, c) for r in range(rows) for c in range(cols)}
-        available_positions = list(all_positions - exclude_positions)
+        all_positions = [(r, c) for r in range(rows) for c in range(cols)]
         
-        return set(random.sample(available_positions, mine_count))
+        if exclude_positions:
+            available_positions = [pos for pos in all_positions if pos not in exclude_positions]
+        else:
+            available_positions = list(all_positions)
+        
+        BoardAlgorithm._fisher_yates_shuffle_inplace(available_positions)
+        
+        return set(available_positions[:mine_count])
+    
+    @staticmethod
+    def generate_mine_positions(
+        rows: int, 
+        cols: int, 
+        mine_count: int,
+        exclude_positions: Set[Tuple[int, int]] = None
+    ) -> Set[Tuple[int, int]]:
+        return BoardAlgorithm.generate_mine_positions_fisher_yates(
+            rows, cols, mine_count, exclude_positions
+        )
     
     @staticmethod
     def calculate_adjacent_mines(
@@ -68,20 +93,60 @@ class BoardAlgorithm:
     ) -> List[List[int]]:
         grid = [[0 for _ in range(cols)] for _ in range(rows)]
         
+        mine_set = set(mine_positions)
+        
         for row in range(rows):
             for col in range(cols):
-                if (row, col) in mine_positions:
+                if (row, col) in mine_set:
                     grid[row][col] = -1
                     continue
                 
                 count = 0
                 for r, c in BoardAlgorithm.get_neighbors(row, col, rows, cols):
-                    if (r, c) in mine_positions:
+                    if (r, c) in mine_set:
                         count += 1
                 
                 grid[row][col] = count
         
         return grid
+    
+    @staticmethod
+    def expand_empty_cells_bfs(
+        start_row: int,
+        start_col: int,
+        grid: List[List[int]],
+        revealed: List[List[bool]],
+        flagged: List[List[bool]]
+    ) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
+        
+        revealed_count = 0
+        
+        queue = deque()
+        
+        neighbors = BoardAlgorithm.get_neighbors(start_row, start_col, rows, cols)
+        
+        for r, c in neighbors:
+            if not revealed[r][c] and not flagged[r][c]:
+                revealed[r][c] = True
+                revealed_count += 1
+                
+                if grid[r][c] == 0:
+                    queue.append((r, c))
+        
+        while queue:
+            row, col = queue.popleft()
+            
+            for r, c in BoardAlgorithm.get_neighbors(row, col, rows, cols):
+                if not revealed[r][c] and not flagged[r][c]:
+                    revealed[r][c] = True
+                    revealed_count += 1
+                    
+                    if grid[r][c] == 0:
+                        queue.append((r, c))
+        
+        return revealed_count
     
     @staticmethod
     def expand_empty_cells_iterative(
@@ -91,25 +156,7 @@ class BoardAlgorithm:
         revealed: List[List[bool]],
         flagged: List[List[bool]]
     ) -> None:
-        rows = len(grid)
-        cols = len(grid[0])
-        
-        from collections import deque
-        queue = deque()
-        
-        for r, c in BoardAlgorithm.get_neighbors(start_row, start_col, rows, cols):
-            if not revealed[r][c] and not flagged[r][c]:
-                revealed[r][c] = True
-                if grid[r][c] == 0:
-                    queue.append((r, c))
-        
-        while queue:
-            row, col = queue.popleft()
-            for r, c in BoardAlgorithm.get_neighbors(row, col, rows, cols):
-                if not revealed[r][c] and not flagged[r][c]:
-                    revealed[r][c] = True
-                    if grid[r][c] == 0:
-                        queue.append((r, c))
+        BoardAlgorithm.expand_empty_cells_bfs(start_row, start_col, grid, revealed, flagged)
 
 
 @dataclass

@@ -75,10 +75,10 @@ class BoardManager:
         self._revealed_safe_count += 1
         
         if self.grid[row][col] == 0:
-            BoardAlgorithm.expand_empty_cells_iterative(
+            expanded_count = BoardAlgorithm.expand_empty_cells_bfs(
                 row, col, self.grid, self.revealed, self.flagged
             )
-            self._recalculate_revealed_count()
+            self._revealed_safe_count += expanded_count
         
         self._check_win()
         return self.game_state
