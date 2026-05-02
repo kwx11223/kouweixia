@@ -20,16 +20,46 @@ class Fish:
             self.x + half_size, self.y + half_size,
             fill=self.color, outline='white', width=2
         )
+        
         eye_size = self.size / 8
-        eye_offset = self.size / 4
+        eye_distance = self.size / 4
+        eye_angle_offset = math.pi / 6
+        
+        left_eye_angle = self.direction - eye_angle_offset
+        right_eye_angle = self.direction + eye_angle_offset
+        
+        left_eye_x = self.x + math.cos(left_eye_angle) * eye_distance
+        left_eye_y = self.y + math.sin(left_eye_angle) * eye_distance
+        
+        right_eye_x = self.x + math.cos(right_eye_angle) * eye_distance
+        right_eye_y = self.y + math.sin(right_eye_angle) * eye_distance
+        
         canvas.create_oval(
-            self.x + eye_offset - eye_size/2, self.y - eye_offset - eye_size/2,
-            self.x + eye_offset + eye_size/2, self.y - eye_offset + eye_size/2,
+            left_eye_x - eye_size/2, left_eye_y - eye_size/2,
+            left_eye_x + eye_size/2, left_eye_y + eye_size/2,
             fill='white'
         )
         canvas.create_oval(
-            self.x + eye_offset - eye_size/4, self.y - eye_offset - eye_size/4,
-            self.x + eye_offset + eye_size/4, self.y - eye_offset + eye_size/4,
+            right_eye_x - eye_size/2, right_eye_y - eye_size/2,
+            right_eye_x + eye_size/2, right_eye_y + eye_size/2,
+            fill='white'
+        )
+        
+        pupil_size = eye_size / 2
+        pupil_offset = eye_size / 4
+        pupil_left_x = left_eye_x + math.cos(self.direction) * pupil_offset
+        pupil_left_y = left_eye_y + math.sin(self.direction) * pupil_offset
+        pupil_right_x = right_eye_x + math.cos(self.direction) * pupil_offset
+        pupil_right_y = right_eye_y + math.sin(self.direction) * pupil_offset
+        
+        canvas.create_oval(
+            pupil_left_x - pupil_size/2, pupil_left_y - pupil_size/2,
+            pupil_left_x + pupil_size/2, pupil_left_y + pupil_size/2,
+            fill='black'
+        )
+        canvas.create_oval(
+            pupil_right_x - pupil_size/2, pupil_right_y - pupil_size/2,
+            pupil_right_x + pupil_size/2, pupil_right_y + pupil_size/2,
             fill='black'
         )
         
@@ -61,6 +91,30 @@ class Fish:
     def check_collision(self, other):
         distance = math.sqrt((self.x - other.x)**2 + (self.y - other.y)**2)
         return distance < (self.size + other.size) / 2
+        
+    def bounce_away(self, other):
+        dx = self.x - other.x
+        dy = self.y - other.y
+        distance = math.sqrt(dx * dx + dy * dy)
+        
+        if distance == 0:
+            distance = 0.01
+            angle = random.uniform(0, 2 * math.pi)
+            dx = math.cos(angle)
+            dy = math.sin(angle)
+            
+        overlap = (self.size + other.size) / 2 - distance
+        
+        nx = dx / distance
+        ny = dy / distance
+        
+        self.x += nx * (overlap / 2 + 1)
+        self.y += ny * (overlap / 2 + 1)
+        other.x -= nx * (overlap / 2 + 1)
+        other.y -= ny * (overlap / 2 + 1)
+        
+        self.direction = math.atan2(ny, nx)
+        other.direction = math.atan2(-ny, -nx)
 
 class Game:
     def __init__(self):
@@ -161,20 +215,23 @@ class Game:
             
         if dx != 0 or dy != 0:
             self.player.direction = math.atan2(dy, dx)
+            self.player.x += math.cos(self.player.direction) * self.player.speed
+            self.player.y += math.sin(self.player.direction) * self.player.speed
             
-        self.player.x += dx
-        self.player.y += dy
-        
-        half_size = self.player.size / 2
-        if self.player.x - half_size < 0:
-            self.player.x = half_size
-        elif self.player.x + half_size > self.width:
-            self.player.x = self.width - half_size
-            
-        if self.player.y - half_size < 0:
-            self.player.y = half_size
-        elif self.player.y + half_size > self.height:
-            self.player.y = self.height - half_size
+            half_size = self.player.size / 2
+            if self.player.x - half_size < 0:
+                self.player.x = half_size
+                self.player.direction = math.pi - self.player.direction
+            elif self.player.x + half_size > self.width:
+                self.player.x = self.width - half_size
+                self.player.direction = math.pi - self.player.direction
+                
+            if self.player.y - half_size < 0:
+                self.player.y = half_size
+                self.player.direction = -self.player.direction
+            elif self.player.y + half_size > self.height:
+                self.player.y = self.height - half_size
+                self.player.direction = -self.player.direction
             
     def check_collisions(self):
         enemies_to_remove = []
@@ -189,6 +246,8 @@ class Game:
                     enemies_to_remove.append(i)
                 elif enemy.size > self.player.size:
                     self.game_state = 'gameover'
+                else:
+                    self.player.bounce_away(enemy)
                     
         for i in reversed(enemies_to_remove):
             del self.enemies[i]
