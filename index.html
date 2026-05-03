@@ -2,244 +2,364 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>5v5 随机选人对战</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-blue: #4a6cf7;
+            --primary-red: #ff4757;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-radius: 16px;
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.15);
+            --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.2);
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
             min-height: 100vh;
-            color: #ffffff;
-            padding: 20px;
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
         }
 
         .container {
             max-width: 1400px;
             margin: 0 auto;
+            padding: 20px;
         }
 
         .header {
             text-align: center;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
             padding: 20px 0;
         }
 
         .header h1 {
-            font-size: 2.5rem;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
             margin-bottom: 10px;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            font-weight: 700;
+            background: linear-gradient(90deg, #4a6cf7, #8b5cf6, #ff4757);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            animation: gradientMove 3s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+            100% { background-position: 0% center; }
         }
 
         .header p {
-            color: #a0a0a0;
-            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
         }
 
         .main-content {
             display: flex;
-            gap: 40px;
+            gap: clamp(20px, 4vw, 40px);
             margin-bottom: 40px;
             flex-wrap: wrap;
             justify-content: center;
+            align-items: flex-start;
         }
 
         .team-section {
             flex: 1;
             min-width: 300px;
             max-width: 600px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 20px;
-            padding: 30px;
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: clamp(15px, 3vw, 25px);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow-soft);
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .blue-team::before {
+            background: linear-gradient(90deg, #4a6cf7, #8b5cf6);
+        }
+
+        .red-team::before {
+            background: linear-gradient(90deg, #ff4757, #ff6b81);
         }
 
         .team-section:hover {
             transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--shadow-medium);
         }
 
         .team-title {
-            font-size: 1.8rem;
+            font-size: clamp(1.3rem, 3vw, 1.8rem);
             font-weight: 600;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
             text-align: center;
             padding-bottom: 15px;
             border-bottom: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
 
         .blue-team .team-title {
-            color: #667eea;
-            border-color: #667eea;
+            color: var(--primary-blue);
+            border-color: rgba(74, 108, 247, 0.3);
         }
 
         .red-team .team-title {
-            color: #e53e3e;
-            border-color: #e53e3e;
+            color: var(--primary-red);
+            border-color: rgba(255, 71, 87, 0.3);
+        }
+
+        .team-title::before,
+        .team-title::after {
+            content: '';
+            width: 30px;
+            height: 2px;
+        }
+
+        .blue-team .team-title::before,
+        .blue-team .team-title::after {
+            background: linear-gradient(90deg, transparent, var(--primary-blue));
+        }
+
+        .red-team .team-title::before,
+        .red-team .team-title::after {
+            background: linear-gradient(90deg, transparent, var(--primary-red));
         }
 
         .players-list {
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: clamp(12px, 2vw, 20px);
         }
 
         .player-card {
             display: flex;
             align-items: center;
-            gap: 15px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 15px;
-            transition: all 0.3s ease;
+            gap: clamp(10px, 2vw, 15px);
+            padding: clamp(12px, 2vw, 18px);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            transition: all var(--transition-normal);
             position: relative;
+            border: 1px solid transparent;
         }
 
         .player-card:hover {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.1);
             transform: translateX(5px);
         }
 
+        .player-card:active {
+            transform: scale(0.98);
+        }
+
+        .player-position {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .blue-team .player-position {
+            background: linear-gradient(135deg, #4a6cf7, #8b5cf6);
+        }
+
+        .red-team .player-position {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+        }
+
+        .avatar-container {
+            position: relative;
+            flex-shrink: 0;
+        }
+
         .player-avatar {
-            width: 60px;
-            height: 60px;
+            width: clamp(48px, 12vw, 64px);
+            height: clamp(48px, 12vw, 64px);
             border-radius: 50%;
             object-fit: cover;
             border: 3px solid;
             cursor: pointer;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: all var(--transition-normal);
+            box-shadow: var(--shadow-soft);
+            background: linear-gradient(135deg, #667eea, #764ba2);
             position: relative;
+            overflow: hidden;
         }
 
         .blue-team .player-avatar {
-            border-color: #667eea;
+            border-color: var(--primary-blue);
         }
 
         .red-team .player-avatar {
-            border-color: #e53e3e;
+            border-color: var(--primary-red);
         }
 
         .player-avatar:hover {
-            transform: scale(1.1);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-medium);
         }
 
         .avatar-upload-label {
+            cursor: pointer;
+            display: block;
             position: relative;
-            display: inline-block;
-        }
-
-        .avatar-upload-input {
-            display: none;
         }
 
         .avatar-overlay {
             position: absolute;
             top: 0;
             left: 0;
-            width: 60px;
-            height: 60px;
+            width: clamp(48px, 12vw, 64px);
+            height: clamp(48px, 12vw, 64px);
             border-radius: 50%;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.6);
             display: flex;
             align-items: center;
             justify-content: center;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity var(--transition-normal);
             cursor: pointer;
-            font-size: 24px;
-            border: 3px solid;
-        }
-
-        .blue-team .avatar-overlay {
-            border-color: #667eea;
-        }
-
-        .red-team .avatar-overlay {
-            border-color: #e53e3e;
+            font-size: 1.5rem;
+            pointer-events: none;
         }
 
         .avatar-upload-label:hover .avatar-overlay {
             opacity: 1;
+            pointer-events: auto;
+        }
+
+        .avatar-upload-input {
+            display: none;
         }
 
         .player-info {
             flex: 1;
+            min-width: 0;
+        }
+
+        .player-name-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .player-name-input {
             width: 100%;
             background: transparent;
             border: none;
-            color: #ffffff;
-            font-size: 1.2rem;
+            color: var(--text-primary);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
             font-weight: 500;
             outline: none;
-            padding: 5px 0;
+            padding: 6px 0;
             border-bottom: 2px solid transparent;
-            transition: border-bottom-color 0.3s ease;
+            transition: border-bottom-color var(--transition-fast);
         }
 
         .player-name-input:focus {
             border-bottom-color: rgba(255, 255, 255, 0.3);
         }
 
-        .blue-team .player-name-input::placeholder {
-            color: #667eea;
+        .player-name-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
         }
 
-        .red-team .player-name-input::placeholder {
-            color: #e53e3e;
+        .player-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .edit-btn,
+        .save-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .edit-btn:hover,
+        .save-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        .edit-btn:active,
+        .save-btn:active {
+            transform: scale(0.95);
         }
 
         .player-index {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
         }
 
         .button-container {
             text-align: center;
-            margin: 40px 0;
+            margin: clamp(20px, 5vw, 40px) 0;
         }
 
         .randomize-btn {
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4a6cf7 0%, #8b5cf6 50%, #ff4757 100%);
             color: #ffffff;
             border: none;
-            padding: 20px 60px;
-            font-size: 1.5rem;
+            padding: clamp(14px, 3vw, 20px) clamp(30px, 6vw, 60px);
+            font-size: clamp(1rem, 3vw, 1.5rem);
             font-weight: 600;
             border-radius: 50px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: all var(--transition-normal);
+            box-shadow: 0 8px 25px rgba(74, 108, 247, 0.3);
             position: relative;
             overflow: hidden;
-        }
-
-        .randomize-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
-        }
-
-        .randomize-btn:active {
-            transform: translateY(-1px);
-        }
-
-        .randomize-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
+            min-width: 200px;
+            width: auto;
+            max-width: 100%;
         }
 
         .randomize-btn::before {
@@ -250,15 +370,36 @@
             width: 100%;
             height: 100%;
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s ease;
+            transition: left 0.6s ease;
+        }
+
+        .randomize-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(74, 108, 247, 0.4);
         }
 
         .randomize-btn:hover::before {
             left: 100%;
         }
 
+        .randomize-btn:active {
+            transform: translateY(-1px) scale(0.98);
+            box-shadow: 0 5px 15px rgba(74, 108, 247, 0.3);
+        }
+
+        .randomize-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 15px rgba(74, 108, 247, 0.2);
+        }
+
+        .randomize-btn:disabled::before {
+            display: none;
+        }
+
         .animation {
-            animation: pulse 0.5s ease-in-out;
+            animation: pulse 0.6s ease-in-out;
         }
 
         @keyframes pulse {
@@ -266,7 +407,7 @@
                 transform: scale(1);
             }
             50% {
-                transform: scale(1.05);
+                transform: scale(1.03);
             }
             100% {
                 transform: scale(1);
@@ -274,13 +415,14 @@
         }
 
         .player-card.fade-in {
-            animation: fadeIn 0.5s ease-in-out;
+            animation: fadeIn 0.5s ease-in-out forwards;
+            opacity: 0;
         }
 
         @keyframes fadeIn {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(15px);
             }
             to {
                 opacity: 1;
@@ -288,34 +430,277 @@
             }
         }
 
-        .footer {
+        .player-card.shuffle {
+            animation: shuffle 0.4s ease-in-out;
+        }
+
+        @keyframes shuffle {
+            0% {
+                transform: translateX(0) rotate(0deg);
+            }
+            25% {
+                transform: translateX(-10px) rotate(-2deg);
+            }
+            50% {
+                transform: translateX(10px) rotate(2deg);
+            }
+            75% {
+                transform: translateX(-5px) rotate(-1deg);
+            }
+            100% {
+                transform: translateX(0) rotate(0deg);
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeInOverlay 0.3s ease;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1e293b, #334155);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-30px) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
             text-align: center;
-            padding: 20px 0;
-            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .modal-subtitle {
+            color: var(--text-secondary);
             font-size: 0.9rem;
         }
 
+        .modal-content {
+            margin-bottom: 25px;
+        }
+
+        .avatar-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            border: 4px solid var(--primary-blue);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-preview svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-blue);
+            background: rgba(74, 108, 247, 0.1);
+        }
+
+        .upload-area:active {
+            transform: scale(0.98);
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .upload-text-highlight {
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+        }
+
+        .modal-btn-cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .modal-btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn-cancel:active {
+            transform: scale(0.95);
+        }
+
+        .modal-btn-confirm {
+            background: linear-gradient(135deg, #4a6cf7, #8b5cf6);
+            color: #ffffff;
+        }
+
+        .modal-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 108, 247, 0.3);
+        }
+
+        .modal-btn-confirm:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(74, 108, 247, 0.2);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(30, 41, 59, 0.95);
+            color: var(--text-primary);
+            padding: 12px 24px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            opacity: 0;
+            transition: all var(--transition-normal);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left: 4px solid #10b981;
+        }
+
+        .toast.error {
+            border-left: 4px solid #ef4444;
+        }
+
+        .toast.info {
+            border-left: 4px solid #3b82f6;
+        }
+
         @media (max-width: 768px) {
-            .header h1 {
-                font-size: 2rem;
+            .container {
+                padding: 10px;
+            }
+
+            .header {
+                margin-bottom: 20px;
+                padding: 10px 0;
             }
 
             .main-content {
                 flex-direction: column;
-                gap: 30px;
+                gap: 20px;
             }
 
             .team-section {
-                min-width: 100%;
-                padding: 20px;
+                max-width: 100%;
+                padding: 15px;
             }
 
             .team-title {
-                font-size: 1.5rem;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+            }
+
+            .players-list {
+                gap: 12px;
             }
 
             .player-card {
                 padding: 12px;
+                gap: 10px;
+            }
+
+            .player-position {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
             }
 
             .player-avatar {
@@ -326,7 +711,6 @@
             .avatar-overlay {
                 width: 50px;
                 height: 50px;
-                font-size: 20px;
             }
 
             .player-name-input {
@@ -334,45 +718,133 @@
             }
 
             .randomize-btn {
-                padding: 15px 40px;
-                font-size: 1.2rem;
+                width: 100%;
+                padding: 14px 20px;
             }
 
-            body {
-                padding: 10px;
+            .modal {
+                padding: 20px;
+                max-width: 100%;
+            }
+
+            .avatar-preview {
+                width: 100px;
+                height: 100px;
+            }
+
+            .upload-area {
+                padding: 20px;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+                gap: 10px;
             }
         }
 
         @media (max-width: 480px) {
             .header h1 {
-                font-size: 1.8rem;
+                font-size: 1.6rem;
             }
 
             .header p {
-                font-size: 1rem;
+                font-size: 0.85rem;
             }
 
             .team-title {
-                font-size: 1.3rem;
-                margin-bottom: 20px;
+                font-size: 1.2rem;
             }
 
             .player-card {
-                flex-direction: column;
-                text-align: center;
-                gap: 10px;
+                flex-direction: row;
+                align-items: center;
             }
 
-            .player-info {
-                width: 100%;
+            .player-actions {
+                margin-top: 4px;
             }
 
-            .randomize-btn {
-                padding: 12px 30px;
-                font-size: 1.1rem;
-                width: 100%;
+            .edit-btn,
+            .save-btn {
+                font-size: 0.75rem;
+                padding: 3px 8px;
+            }
+
+            .toast {
+                bottom: 20px;
+                padding: 10px 18px;
+                font-size: 0.9rem;
             }
         }
+
+        @media (max-width: 360px) {
+            .player-card {
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .player-position {
+                display: none;
+            }
+
+            .player-avatar {
+                width: 45px;
+                height: 45px;
+            }
+
+            .player-name-input {
+                font-size: 0.95rem;
+            }
+        }
+
+        .default-avatar {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .default-avatar-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .default-avatar-figure {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50% 50% 0 0;
+        }
+
+        .default-avatar-head {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 30%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .avatar-gradient-1 { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); }
+        .avatar-gradient-2 { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .avatar-gradient-3 { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .avatar-gradient-4 { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .avatar-gradient-5 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .avatar-gradient-6 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .avatar-gradient-7 { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .avatar-gradient-8 { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        .avatar-gradient-9 { background: linear-gradient(135deg, #d299c2, #fef9d7); }
+        .avatar-gradient-10 { background: linear-gradient(135deg, #89f7fe, #66a6ff); }
     </style>
 </head>
 <body>
@@ -382,24 +854,22 @@
             <p>上传头像、修改昵称，点击随机分配开始战斗！</p>
         </header>
 
-        <div class="main-content">
+        <div class="main-content" id="main-content">
             <section class="team-section blue-team">
                 <h2 class="team-title">蓝色方</h2>
                 <div class="players-list" id="blue-team-players">
-                    <!-- 蓝色方玩家将通过JavaScript动态生成 -->
                 </div>
             </section>
 
             <section class="team-section red-team">
                 <h2 class="team-title">红色方</h2>
                 <div class="players-list" id="red-team-players">
-                    <!-- 红色方玩家将通过JavaScript动态生成 -->
                 </div>
             </section>
         </div>
 
         <div class="button-container">
-            <button class="randomize-btn" id="randomize-btn">随机分配</button>
+            <button class="randomize-btn" id="randomize-btn">🎲 随机分配</button>
         </div>
 
         <footer class="footer">
@@ -407,177 +877,406 @@
         </footer>
     </div>
 
-    <script>
-        // 玩家数据数组
-        let players = [];
+    <div class="modal-overlay" id="avatar-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">更换头像</h3>
+                <p class="modal-subtitle">选择一张图片作为您的头像</p>
+            </div>
+            <div class="modal-content">
+                <div class="avatar-preview" id="avatar-preview">
+                    <div class="default-avatar">
+                        <div class="default-avatar-bg avatar-gradient-3"></div>
+                        <div class="default-avatar-head"></div>
+                        <div class="default-avatar-figure"></div>
+                    </div>
+                </div>
+                <label class="upload-area" for="modal-avatar-input">
+                    <div class="upload-icon">📷</div>
+                    <div class="upload-text">
+                        <span class="upload-text-highlight">点击上传</span> 或拖拽图片到这里
+                    </div>
+                    <input type="file" id="modal-avatar-input" accept="image/*" style="display: none;">
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" id="modal-cancel">取消</button>
+                <button class="modal-btn modal-btn-confirm" id="modal-confirm">确认</button>
+            </div>
+        </div>
+    </div>
 
-        // 生成默认纯色头像的颜色数组
-        const avatarColors = [
-            '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6',
-            '#1abc9c', '#e67e22', '#34495e', '#27ae60', '#d35400'
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const avatarGradients = [
+            'avatar-gradient-1', 'avatar-gradient-2', 'avatar-gradient-3',
+            'avatar-gradient-4', 'avatar-gradient-5', 'avatar-gradient-6',
+            'avatar-gradient-7', 'avatar-gradient-8', 'avatar-gradient-9',
+            'avatar-gradient-10'
         ];
 
-        // 初始化玩家数据
+        let players = [];
+        let currentEditingPlayerId = null;
+        let tempAvatarData = null;
+
         function initializePlayers() {
             players = [];
             for (let i = 1; i <= 10; i++) {
                 players.push({
                     id: i,
                     name: `用户 ${i}`,
-                    avatar: null, // 默认为null，使用纯色头像
-                    avatarColor: avatarColors[i - 1]
+                    avatar: null,
+                    avatarGradient: avatarGradients[i - 1],
+                    originalName: `用户 ${i}`,
+                    isEditing: false
                 });
             }
         }
 
-        // 生成纯色头像SVG
-        function generateColorAvatar(color) {
+        function generateDefaultAvatar(gradientClass) {
             return `
-                <svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="30" cy="30" r="30" fill="${color}" opacity="0.8"/>
-                    <circle cx="30" cy="24" r="8" fill="white" opacity="0.9"/>
-                    <circle cx="30" cy="50" r="15" fill="white" opacity="0.9"/>
-                </svg>
+                <div class="default-avatar">
+                    <div class="default-avatar-bg ${gradientClass}"></div>
+                    <div class="default-avatar-head"></div>
+                    <div class="default-avatar-figure"></div>
+                </div>
             `;
         }
 
-        // 渲染玩家列表
-        function renderPlayers() {
-            const blueTeamPlayers = document.getElementById('blue-team-players');
-            const redTeamPlayers = document.getElementById('red-team-players');
-
-            // 清空现有内容
-            blueTeamPlayers.innerHTML = '';
-            redTeamPlayers.innerHTML = '';
-
-            // 渲染蓝色方玩家（前5个）
-            for (let i = 0; i < 5; i++) {
-                blueTeamPlayers.innerHTML += createPlayerCard(players[i], i + 1, 'blue');
-            }
-
-            // 渲染红色方玩家（后5个）
-            for (let i = 5; i < 10; i++) {
-                redTeamPlayers.innerHTML += createPlayerCard(players[i], i + 1, 'red');
-            }
-
-            // 添加动画效果
-            setTimeout(() => {
-                document.querySelectorAll('.player-card').forEach((card, index) => {
-                    setTimeout(() => {
-                        card.classList.add('fade-in');
-                    }, index * 50);
-                });
-            }, 100);
-        }
-
-        // 创建玩家卡片HTML
-        function createPlayerCard(player, index, team) {
+        function createPlayerCard(player, position, team) {
+            const positionDisplay = team === 'blue' ? position : position + 5;
             const avatarHtml = player.avatar 
-                ? `<img src="${player.avatar}" alt="玩家头像" class="player-avatar">`
-                : `<div class="player-avatar">${generateColorAvatar(player.avatarColor)}</div>`;
+                ? `<img src="${player.avatar}" alt="玩家头像">`
+                : generateDefaultAvatar(player.avatarGradient);
 
             return `
-                <div class="player-card">
-                    <label class="avatar-upload-label">
-                        ${avatarHtml}
-                        <div class="avatar-overlay">+</div>
-                        <input type="file" class="avatar-upload-input" accept="image/*" onchange="handleAvatarUpload(this, ${player.id})">
-                    </label>
+                <div class="player-card" data-player-id="${player.id}" data-position="${positionDisplay}">
+                    <div class="player-position">${positionDisplay}</div>
+                    <div class="avatar-container">
+                        <label class="avatar-upload-label">
+                            <div class="player-avatar">
+                                ${avatarHtml}
+                            </div>
+                            <div class="avatar-overlay">📷</div>
+                            <input type="file" class="avatar-upload-input" accept="image/*" 
+                                   onchange="handleQuickAvatarUpload(this, ${player.id})">
+                        </label>
+                    </div>
                     <div class="player-info">
-                        <div class="player-index">位置 ${index}</div>
-                        <input type="text" class="player-name-input" value="${player.name}" 
-                               onchange="handleNameChange(${player.id}, this.value)"
-                               oninput="handleNameInput(${player.id}, this.value)"
-                               placeholder="请输入昵称">
+                        <div class="player-name-wrapper">
+                            <input type="text" class="player-name-input" 
+                                   value="${player.name}" 
+                                   data-player-id="${player.id}"
+                                   onfocus="handleNameFocus(${player.id})"
+                                   onblur="handleNameBlur(${player.id}, this.value)"
+                                   oninput="handleNameInput(${player.id}, this.value)"
+                                   placeholder="请输入昵称">
+                        </div>
+                        <div class="player-index">席位 ${positionDisplay}</div>
                     </div>
                 </div>
             `;
         }
 
-        // 处理头像上传
-        function handleAvatarUpload(input, playerId) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                
-                reader.onload = function(e) {
-                    // 更新玩家数据
-                    const player = players.find(p => p.id === playerId);
-                    if (player) {
-                        player.avatar = e.target.result;
-                    }
-                    
-                    // 重新渲染玩家列表
-                    renderPlayers();
-                };
-                
-                reader.readAsDataURL(input.files[0]);
+        function renderPlayers() {
+            const blueTeamPlayers = document.getElementById('blue-team-players');
+            const redTeamPlayers = document.getElementById('red-team-players');
+
+            blueTeamPlayers.innerHTML = '';
+            redTeamPlayers.innerHTML = '';
+
+            for (let i = 0; i < 5; i++) {
+                blueTeamPlayers.innerHTML += createPlayerCard(players[i], i + 1, 'blue');
+            }
+
+            for (let i = 5; i < 10; i++) {
+                redTeamPlayers.innerHTML += createPlayerCard(players[i], i - 4, 'red');
+            }
+
+            setTimeout(() => {
+                document.querySelectorAll('.player-card').forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('fade-in');
+                    }, index * 60);
+                });
+            }, 50);
+        }
+
+        function handleNameFocus(playerId) {
+            const player = players.find(p => p.id === playerId);
+            if (player) {
+                player.originalName = player.name;
             }
         }
 
-        // 处理昵称输入（实时更新）
+        function handleNameBlur(playerId, value) {
+            const player = players.find(p => p.id === playerId);
+            if (player) {
+                const trimmedValue = value.trim();
+                player.name = trimmedValue || `用户 ${playerId}`;
+                
+                if (!trimmedValue) {
+                    const input = document.querySelector(`.player-name-input[data-player-id="${playerId}"]`);
+                    if (input) {
+                        input.value = player.name;
+                    }
+                }
+                
+                showToast('昵称已更新', 'success');
+            }
+        }
+
         function handleNameInput(playerId, value) {
-            // 实时更新玩家数据
             const player = players.find(p => p.id === playerId);
             if (player) {
                 player.name = value;
             }
         }
 
-        // 处理昵称变化（失去焦点时）
-        function handleNameChange(playerId, value) {
-            // 确保数据更新
-            const player = players.find(p => p.id === playerId);
-            if (player) {
-                player.name = value.trim() || `用户 ${playerId}`;
-            }
-            
-            // 如果输入为空，使用默认名称
-            if (!value.trim()) {
-                renderPlayers();
+        function handleQuickAvatarUpload(input, playerId) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                
+                if (!file.type.startsWith('image/')) {
+                    showToast('请选择图片文件', 'error');
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('图片大小不能超过5MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const player = players.find(p => p.id === playerId);
+                    if (player) {
+                        player.avatar = e.target.result;
+                    }
+                    
+                    renderPlayers();
+                    showToast('头像已更新', 'success');
+                };
+                
+                reader.readAsDataURL(file);
             }
         }
 
-        // 随机分配玩家
+        function openAvatarModal(playerId) {
+            currentEditingPlayerId = playerId;
+            tempAvatarData = null;
+            
+            const player = players.find(p => p.id === playerId);
+            const preview = document.getElementById('avatar-preview');
+            
+            if (player && player.avatar) {
+                preview.innerHTML = `<img src="${player.avatar}" alt="头像预览">`;
+            } else if (player) {
+                preview.innerHTML = `
+                    <div class="default-avatar">
+                        <div class="default-avatar-bg ${player.avatarGradient}"></div>
+                        <div class="default-avatar-head"></div>
+                        <div class="default-avatar-figure"></div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('avatar-modal').classList.add('active');
+        }
+
+        function closeAvatarModal() {
+            document.getElementById('avatar-modal').classList.remove('active');
+            currentEditingPlayerId = null;
+            tempAvatarData = null;
+        }
+
+        function handleModalAvatarChange(file) {
+            if (!file) return;
+            
+            if (!file.type.startsWith('image/')) {
+                showToast('请选择图片文件', 'error');
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('图片大小不能超过5MB', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                tempAvatarData = e.target.result;
+                document.getElementById('avatar-preview').innerHTML = 
+                    `<img src="${tempAvatarData}" alt="头像预览">`;
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function confirmAvatarChange() {
+            if (currentEditingPlayerId && tempAvatarData) {
+                const player = players.find(p => p.id === currentEditingPlayerId);
+                if (player) {
+                    player.avatar = tempAvatarData;
+                }
+                
+                renderPlayers();
+                showToast('头像已更新', 'success');
+            }
+            
+            closeAvatarModal();
+        }
+
         function randomizePlayers() {
             const randomizeBtn = document.getElementById('randomize-btn');
+            const mainContent = document.getElementById('main-content');
             
-            // 禁用按钮防止重复点击
+            if (randomizeBtn.disabled) return;
+            
             randomizeBtn.disabled = true;
-            randomizeBtn.textContent = '分配中...';
+            randomizeBtn.textContent = '🎰 分配中...';
             
-            // 添加动画效果
-            document.querySelector('.main-content').classList.add('animation');
+            const playerCards = document.querySelectorAll('.player-card');
+            playerCards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('shuffle');
+                }, index * 50);
+            });
             
-            // 延迟执行随机分配，显示动画效果
+            mainContent.classList.add('animation');
+            
             setTimeout(() => {
-                // Fisher-Yates 洗牌算法
                 for (let i = players.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [players[i], players[j]] = [players[j], players[i]];
                 }
                 
-                // 重新渲染玩家列表
+                playerCards.forEach(card => {
+                    card.classList.remove('shuffle', 'fade-in');
+                });
+                
                 renderPlayers();
                 
-                // 恢复按钮状态
-                randomizeBtn.disabled = false;
-                randomizeBtn.textContent = '随机分配';
-                
-                // 移除动画类
-                document.querySelector('.main-content').classList.remove('animation');
-            }, 500);
+                setTimeout(() => {
+                    randomizeBtn.disabled = false;
+                    randomizeBtn.textContent = '🎲 随机分配';
+                    mainContent.classList.remove('animation');
+                    showToast('随机分配完成！', 'success');
+                }, 300);
+            }, 600);
         }
 
-        // 页面加载完成后初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            // 初始化玩家数据
-            initializePlayers();
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
             
-            // 渲染玩家列表
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePlayers();
             renderPlayers();
             
-            // 添加随机分配按钮点击事件
-            document.getElementById('randomize-btn').addEventListener('click', randomizePlayers);
+            const randomizeBtn = document.getElementById('randomize-btn');
+            if (randomizeBtn) {
+                randomizeBtn.addEventListener('click', randomizePlayers);
+                
+                randomizeBtn.addEventListener('touchstart', function() {
+                    this.style.transform = 'translateY(-1px) scale(0.98)';
+                });
+                
+                randomizeBtn.addEventListener('touchend', function() {
+                    if (!this.disabled) {
+                        this.style.transform = 'translateY(-3px) scale(1.02)';
+                    }
+                });
+            }
+            
+            const modalCancel = document.getElementById('modal-cancel');
+            const modalConfirm = document.getElementById('modal-confirm');
+            const modalOverlay = document.getElementById('avatar-modal');
+            const modalAvatarInput = document.getElementById('modal-avatar-input');
+            
+            if (modalCancel) {
+                modalCancel.addEventListener('click', closeAvatarModal);
+            }
+            
+            if (modalConfirm) {
+                modalConfirm.addEventListener('click', confirmAvatarChange);
+            }
+            
+            if (modalOverlay) {
+                modalOverlay.addEventListener('click', function(e) {
+                    if (e.target === modalOverlay) {
+                        closeAvatarModal();
+                    }
+                });
+            }
+            
+            if (modalAvatarInput) {
+                modalAvatarInput.addEventListener('change', function(e) {
+                    if (e.target.files && e.target.files[0]) {
+                        handleModalAvatarChange(e.target.files[0]);
+                    }
+                });
+            }
+            
+            const uploadArea = document.querySelector('.upload-area');
+            if (uploadArea && modalAvatarInput) {
+                uploadArea.addEventListener('click', function() {
+                    modalAvatarInput.click();
+                });
+                
+                uploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = '#4a6cf7';
+                    this.style.background = 'rgba(74, 108, 247, 0.1)';
+                });
+                
+                uploadArea.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+                    this.style.background = 'transparent';
+                });
+                
+                uploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+                    this.style.background = 'transparent';
+                    
+                    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                        handleModalAvatarChange(e.dataTransfer.files[0]);
+                    }
+                });
+            }
+            
+            document.addEventListener('click', function(e) {
+                const avatarOverlay = e.target.closest('.avatar-overlay');
+                const avatarLabel = e.target.closest('.avatar-upload-label');
+                
+                if (avatarOverlay && avatarLabel) {
+                    const input = avatarLabel.querySelector('.avatar-upload-input');
+                    if (input) {
+                        input.click();
+                    }
+                }
+            });
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeAvatarModal();
+                }
+            });
         });
     </script>
 </body>
