@@ -73,154 +73,221 @@ def has_empty_cells():
     """空格检测 - 检查是否有空白格"""
     return len(get_empty_cells()) > 0
 
-def move_left():
-    """向左滑动"""
-    global board, score
-    moved = False
-    for i in range(BOARD_SIZE):
-        # 保存当前行的原始状态
-        original_row = board[i].copy()
-        # 移除0并压缩
-        row = [num for num in board[i] if num != 0]
-        # 合并相同数字
-        merged_row = []
-        j = 0
-        while j < len(row):
-            if j + 1 < len(row) and row[j] == row[j + 1]:
-                # 合并
-                merged_row.append(row[j] * 2)
-                score += row[j] * 2
-                j += 2
-            else:
-                merged_row.append(row[j])
-                j += 1
-        # 用0填充到4个元素
-        merged_row += [0] * (BOARD_SIZE - len(merged_row))
-        # 更新棋盘行
-        board[i] = merged_row
-        # 检查是否有移动
-        if original_row != board[i]:
-            moved = True
-    return moved
-
-def move_right():
-    """向右滑动"""
-    global board, score
-    moved = False
-    for i in range(BOARD_SIZE):
-        # 保存当前行的原始状态
-        original_row = board[i].copy()
-        # 移除0并压缩
-        row = [num for num in board[i] if num != 0]
-        # 合并相同数字（从右向左）
-        merged_row = []
-        j = len(row) - 1
-        while j >= 0:
-            if j - 1 >= 0 and row[j] == row[j - 1]:
-                # 合并
-                merged_row.insert(0, row[j] * 2)
-                score += row[j] * 2
-                j -= 2
-            else:
-                merged_row.insert(0, row[j])
-                j -= 1
-        # 用0填充到4个元素（在左侧）
-        merged_row = [0] * (BOARD_SIZE - len(merged_row)) + merged_row
-        # 更新棋盘行
-        board[i] = merged_row
-        # 检查是否有移动
-        if original_row != board[i]:
-            moved = True
-    return moved
-
-def move_up():
-    """向上滑动"""
-    global board, score
-    moved = False
-    for j in range(BOARD_SIZE):
-        # 提取当前列
-        col = [board[i][j] for i in range(BOARD_SIZE)]
-        # 保存原始列
-        original_col = col.copy()
-        # 移除0并压缩
-        col = [num for num in col if num != 0]
-        # 合并相同数字
-        merged_col = []
+def merge_line(line, direction):
+    """
+    通用合并函数 - 合并单行或单列
+    严格按照从边缘向中间顺序合并，确保每个方块每轮仅合并一次
+    
+    参数:
+        line: 要合并的行或列（列表）
+        direction: 合并方向
+            - 'left': 向左合并（从左边缘向中间）
+            - 'right': 向右合并（从右边缘向中间）
+            - 'up': 向上合并（从上边缘向中间）
+            - 'down': 向下合并（从下边缘向中间）
+    
+    返回:
+        merged_line: 合并后的行或列
+        score_gain: 本次合并获得的分数
+        moved: 是否有移动或合并
+    """
+    # 保存原始行用于比较
+    original_line = line.copy()
+    
+    # 移除0并压缩
+    filtered = [num for num in line if num != 0]
+    merged = []
+    score_gain = 0
+    
+    if direction in ('left', 'up'):
+        # 从左边缘/上边缘向中间合并
         i = 0
-        while i < len(col):
-            if i + 1 < len(col) and col[i] == col[i + 1]:
-                # 合并
-                merged_col.append(col[i] * 2)
-                score += col[i] * 2
+        while i < len(filtered):
+            if i + 1 < len(filtered) and filtered[i] == filtered[i + 1]:
+                # 合并相邻的相同数字
+                merged_value = filtered[i] * 2
+                merged.append(merged_value)
+                score_gain += merged_value
+                # 每个方块每轮仅合并一次，跳过已合并的下一个元素
                 i += 2
             else:
-                merged_col.append(col[i])
+                merged.append(filtered[i])
                 i += 1
-        # 用0填充到4个元素
-        merged_col += [0] * (BOARD_SIZE - len(merged_col))
-        # 更新棋盘列
-        for i in range(BOARD_SIZE):
-            board[i][j] = merged_col[i]
-        # 检查是否有移动
-        if original_col != [board[i][j] for i in range(BOARD_SIZE)]:
-            moved = True
-    return moved
-
-def move_down():
-    """向下滑动"""
-    global board, score
-    moved = False
-    for j in range(BOARD_SIZE):
-        # 提取当前列
-        col = [board[i][j] for i in range(BOARD_SIZE)]
-        # 保存原始列
-        original_col = col.copy()
-        # 移除0并压缩
-        col = [num for num in col if num != 0]
-        # 合并相同数字（从下向上）
-        merged_col = []
-        i = len(col) - 1
+        # 用0填充到4个元素（在右侧/下方）
+        merged_line = merged + [0] * (BOARD_SIZE - len(merged))
+    
+    else:  # direction in ('right', 'down')
+        # 从右边缘/下边缘向中间合并
+        i = len(filtered) - 1
         while i >= 0:
-            if i - 1 >= 0 and col[i] == col[i - 1]:
-                # 合并
-                merged_col.insert(0, col[i] * 2)
-                score += col[i] * 2
+            if i - 1 >= 0 and filtered[i] == filtered[i - 1]:
+                # 合并相邻的相同数字
+                merged_value = filtered[i] * 2
+                merged.insert(0, merged_value)
+                score_gain += merged_value
+                # 每个方块每轮仅合并一次，跳过已合并的前一个元素
                 i -= 2
             else:
-                merged_col.insert(0, col[i])
+                merged.insert(0, filtered[i])
                 i -= 1
-        # 用0填充到4个元素（在上方）
-        merged_col = [0] * (BOARD_SIZE - len(merged_col)) + merged_col
-        # 更新棋盘列
-        for i in range(BOARD_SIZE):
-            board[i][j] = merged_col[i]
-        # 检查是否有移动
-        if original_col != [board[i][j] for i in range(BOARD_SIZE)]:
-            moved = True
-    return moved
+        # 用0填充到4个元素（在左侧/上方）
+        merged_line = [0] * (BOARD_SIZE - len(merged)) + merged
+    
+    # 检查是否有移动或合并
+    moved = original_line != merged_line
+    
+    return merged_line, score_gain, moved
+
+def move_left():
+    """向左滑动 - 严格按照从左边缘向中间顺序合并"""
+    global board, score
+    total_moved = False
+    
+    for i in range(BOARD_SIZE):
+        # 获取当前行
+        current_row = board[i].copy()
+        # 合并行（从左边缘向中间）
+        merged_row, score_gain, moved = merge_line(current_row, 'left')
+        
+        if moved:
+            # 更新分数
+            score += score_gain
+            # 更新棋盘行（合并后自动清空原位置、正确移动数字）
+            board[i] = merged_row
+            total_moved = True
+    
+    return total_moved
+
+def move_right():
+    """向右滑动 - 严格按照从右边缘向中间顺序合并"""
+    global board, score
+    total_moved = False
+    
+    for i in range(BOARD_SIZE):
+        # 获取当前行
+        current_row = board[i].copy()
+        # 合并行（从右边缘向中间）
+        merged_row, score_gain, moved = merge_line(current_row, 'right')
+        
+        if moved:
+            # 更新分数
+            score += score_gain
+            # 更新棋盘行（合并后自动清空原位置、正确移动数字）
+            board[i] = merged_row
+            total_moved = True
+    
+    return total_moved
+
+def move_up():
+    """向上滑动 - 严格按照从上边缘向中间顺序合并"""
+    global board, score
+    total_moved = False
+    
+    for j in range(BOARD_SIZE):
+        # 提取当前列
+        current_col = [board[i][j] for i in range(BOARD_SIZE)]
+        # 合并列（从上边缘向中间）
+        merged_col, score_gain, moved = merge_line(current_col, 'up')
+        
+        if moved:
+            # 更新分数
+            score += score_gain
+            # 更新棋盘列（合并后自动清空原位置、正确移动数字）
+            for i in range(BOARD_SIZE):
+                board[i][j] = merged_col[i]
+            total_moved = True
+    
+    return total_moved
+
+def move_down():
+    """向下滑动 - 严格按照从下边缘向中间顺序合并"""
+    global board, score
+    total_moved = False
+    
+    for j in range(BOARD_SIZE):
+        # 提取当前列
+        current_col = [board[i][j] for i in range(BOARD_SIZE)]
+        # 合并列（从下边缘向中间）
+        merged_col, score_gain, moved = merge_line(current_col, 'down')
+        
+        if moved:
+            # 更新分数
+            score += score_gain
+            # 更新棋盘列（合并后自动清空原位置、正确移动数字）
+            for i in range(BOARD_SIZE):
+                board[i][j] = merged_col[i]
+            total_moved = True
+    
+    return total_moved
+
+def can_move_left():
+    """检查是否可以向左滑动合并"""
+    for i in range(BOARD_SIZE):
+        row = board[i]
+        # 检查是否有空白格或相邻相同数字
+        for j in range(BOARD_SIZE - 1):
+            if row[j] == 0 and row[j + 1] != 0:
+                return True
+            if row[j] == row[j + 1] and row[j] != 0:
+                return True
+    return False
+
+def can_move_right():
+    """检查是否可以向右滑动合并"""
+    for i in range(BOARD_SIZE):
+        row = board[i]
+        # 检查是否有空白格或相邻相同数字
+        for j in range(BOARD_SIZE - 1, 0, -1):
+            if row[j] == 0 and row[j - 1] != 0:
+                return True
+            if row[j] == row[j - 1] and row[j] != 0:
+                return True
+    return False
+
+def can_move_up():
+    """检查是否可以向上滑动合并"""
+    for j in range(BOARD_SIZE):
+        # 检查是否有空白格或相邻相同数字
+        for i in range(BOARD_SIZE - 1):
+            if board[i][j] == 0 and board[i + 1][j] != 0:
+                return True
+            if board[i][j] == board[i + 1][j] and board[i][j] != 0:
+                return True
+    return False
+
+def can_move_down():
+    """检查是否可以向下滑动合并"""
+    for j in range(BOARD_SIZE):
+        # 检查是否有空白格或相邻相同数字
+        for i in range(BOARD_SIZE - 1, 0, -1):
+            if board[i][j] == 0 and board[i - 1][j] != 0:
+                return True
+            if board[i][j] == board[i - 1][j] and board[i][j] != 0:
+                return True
+    return False
 
 def can_move():
-    """检查是否可以移动（用于胜负判定）"""
-    # 检查是否有空白格
-    if has_empty_cells():
+    """
+    检查是否可以移动（用于胜负判定）
+    判断是否还能上下左右滑动合并
+    """
+    # 检查四个方向是否有有效滑动
+    if can_move_left():
         return True
-    
-    # 检查水平方向是否有相邻相同数字
-    for i in range(BOARD_SIZE):
-        for j in range(BOARD_SIZE - 1):
-            if board[i][j] == board[i][j + 1]:
-                return True
-    
-    # 检查垂直方向是否有相邻相同数字
-    for j in range(BOARD_SIZE):
-        for i in range(BOARD_SIZE - 1):
-            if board[i][j] == board[i + 1][j]:
-                return True
+    if can_move_right():
+        return True
+    if can_move_up():
+        return True
+    if can_move_down():
+        return True
     
     return False
 
 def check_win():
-    """检查是否获胜（合成2048）"""
+    """
+    检查是否获胜（合成2048）
+    合成2048立即胜利
+    """
     global game_won
     for i in range(BOARD_SIZE):
         for j in range(BOARD_SIZE):
@@ -230,15 +297,22 @@ def check_win():
     return False
 
 def check_loss():
-    """检查是否失败（棋盘填满且无法滑动）"""
+    """
+    检查是否失败
+    游戏失败需同时满足：
+    1. 棋盘填满（无空白格）
+    2. 无有效滑动（无法上下左右滑动合并）
+    禁止误判
+    """
     global game_over
-    if not can_move():
+    # 游戏失败需同时满足两个条件
+    if not has_empty_cells() and not can_move():
         game_over = True
         return True
     return False
 
 def get_input():
-    """输入指令处理 - 处理方向键输入"""
+    """输入指令处理 - 处理方向键输入（Unix/Linux/Mac系统）"""
     import tty
     import termios
     
@@ -277,7 +351,7 @@ def get_input():
         termios.tcsetattr(sys.stdin, termios.TCSADRAIN, original_settings)
 
 def get_input_windows():
-    """Windows系统的输入指令处理"""
+    """输入指令处理 - 处理方向键输入（Windows系统）"""
     import msvcrt
     
     first_char = msvcrt.getch()
@@ -366,7 +440,7 @@ def main():
                 # 如果有移动，添加新的随机方块
                 add_random_tile()
                 
-                # 检查是否获胜
+                # 检查是否获胜（合成2048立即胜利并展示总分）
                 if check_win():
                     render_board()
                     print("=" * 29)
@@ -375,7 +449,7 @@ def main():
                     print("=" * 29)
                     break
                 
-                # 检查是否失败
+                # 检查是否失败（棋盘填满 + 无有效滑动）
                 if check_loss():
                     render_board()
                     print("=" * 29)
