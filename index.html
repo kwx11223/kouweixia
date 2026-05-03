@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5v5 随机选人对战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .team-section {
+            flex: 1;
+            min-width: 300px;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .team-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .team-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid;
+        }
+
+        .blue-team .team-title {
+            color: #667eea;
+            border-color: #667eea;
+        }
+
+        .red-team .team-title {
+            color: #e53e3e;
+            border-color: #e53e3e;
+        }
+
+        .players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .player-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .player-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+
+        .player-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .blue-team .player-avatar {
+            border-color: #667eea;
+        }
+
+        .red-team .player-avatar {
+            border-color: #e53e3e;
+        }
+
+        .player-avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .avatar-upload-label {
+            position: relative;
+            display: inline-block;
+        }
+
+        .avatar-upload-input {
+            display: none;
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+            font-size: 24px;
+            border: 3px solid;
+        }
+
+        .blue-team .avatar-overlay {
+            border-color: #667eea;
+        }
+
+        .red-team .avatar-overlay {
+            border-color: #e53e3e;
+        }
+
+        .avatar-upload-label:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 500;
+            outline: none;
+            padding: 5px 0;
+            border-bottom: 2px solid transparent;
+            transition: border-bottom-color 0.3s ease;
+        }
+
+        .player-name-input:focus {
+            border-bottom-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .blue-team .player-name-input::placeholder {
+            color: #667eea;
+        }
+
+        .red-team .player-name-input::placeholder {
+            color: #e53e3e;
+        }
+
+        .player-index {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .randomize-btn {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .randomize-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .randomize-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .randomize-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .randomize-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .randomize-btn:hover::before {
+            left: 100%;
+        }
+
+        .animation {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .player-card.fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .main-content {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .team-section {
+                min-width: 100%;
+                padding: 20px;
+            }
+
+            .team-title {
+                font-size: 1.5rem;
+            }
+
+            .player-card {
+                padding: 12px;
+            }
+
+            .player-avatar {
+                width: 50px;
+                height: 50px;
+            }
+
+            .avatar-overlay {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+
+            .player-name-input {
+                font-size: 1rem;
+            }
+
+            .randomize-btn {
+                padding: 15px 40px;
+                font-size: 1.2rem;
+            }
+
+            body {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .team-title {
+                font-size: 1.3rem;
+                margin-bottom: 20px;
+            }
+
+            .player-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .player-info {
+                width: 100%;
+            }
+
+            .randomize-btn {
+                padding: 12px 30px;
+                font-size: 1.1rem;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>5v5 随机选人对战</h1>
+            <p>上传头像、修改昵称，点击随机分配开始战斗！</p>
+        </header>
+
+        <div class="main-content">
+            <section class="team-section blue-team">
+                <h2 class="team-title">蓝色方</h2>
+                <div class="players-list" id="blue-team-players">
+                    <!-- 蓝色方玩家将通过JavaScript动态生成 -->
+                </div>
+            </section>
+
+            <section class="team-section red-team">
+                <h2 class="team-title">红色方</h2>
+                <div class="players-list" id="red-team-players">
+                    <!-- 红色方玩家将通过JavaScript动态生成 -->
+                </div>
+            </section>
+        </div>
+
+        <div class="button-container">
+            <button class="randomize-btn" id="randomize-btn">随机分配</button>
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 5v5 随机选人对战系统 | 支持自定义头像和昵称</p>
+        </footer>
+    </div>
+
+    <script>
+        // 玩家数据数组
+        let players = [];
+
+        // 生成默认纯色头像的颜色数组
+        const avatarColors = [
+            '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6',
+            '#1abc9c', '#e67e22', '#34495e', '#27ae60', '#d35400'
+        ];
+
+        // 初始化玩家数据
+        function initializePlayers() {
+            players = [];
+            for (let i = 1; i <= 10; i++) {
+                players.push({
+                    id: i,
+                    name: `用户 ${i}`,
+                    avatar: null, // 默认为null，使用纯色头像
+                    avatarColor: avatarColors[i - 1]
+                });
+            }
+        }
+
+        // 生成纯色头像SVG
+        function generateColorAvatar(color) {
+            return `
+                <svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="30" cy="30" r="30" fill="${color}" opacity="0.8"/>
+                    <circle cx="30" cy="24" r="8" fill="white" opacity="0.9"/>
+                    <circle cx="30" cy="50" r="15" fill="white" opacity="0.9"/>
+                </svg>
+            `;
+        }
+
+        // 渲染玩家列表
+        function renderPlayers() {
+            const blueTeamPlayers = document.getElementById('blue-team-players');
+            const redTeamPlayers = document.getElementById('red-team-players');
+
+            // 清空现有内容
+            blueTeamPlayers.innerHTML = '';
+            redTeamPlayers.innerHTML = '';
+
+            // 渲染蓝色方玩家（前5个）
+            for (let i = 0; i < 5; i++) {
+                blueTeamPlayers.innerHTML += createPlayerCard(players[i], i + 1, 'blue');
+            }
+
+            // 渲染红色方玩家（后5个）
+            for (let i = 5; i < 10; i++) {
+                redTeamPlayers.innerHTML += createPlayerCard(players[i], i + 1, 'red');
+            }
+
+            // 添加动画效果
+            setTimeout(() => {
+                document.querySelectorAll('.player-card').forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('fade-in');
+                    }, index * 50);
+                });
+            }, 100);
+        }
+
+        // 创建玩家卡片HTML
+        function createPlayerCard(player, index, team) {
+            const avatarHtml = player.avatar 
+                ? `<img src="${player.avatar}" alt="玩家头像" class="player-avatar">`
+                : `<div class="player-avatar">${generateColorAvatar(player.avatarColor)}</div>`;
+
+            return `
+                <div class="player-card">
+                    <label class="avatar-upload-label">
+                        ${avatarHtml}
+                        <div class="avatar-overlay">+</div>
+                        <input type="file" class="avatar-upload-input" accept="image/*" onchange="handleAvatarUpload(this, ${player.id})">
+                    </label>
+                    <div class="player-info">
+                        <div class="player-index">位置 ${index}</div>
+                        <input type="text" class="player-name-input" value="${player.name}" 
+                               onchange="handleNameChange(${player.id}, this.value)"
+                               oninput="handleNameInput(${player.id}, this.value)"
+                               placeholder="请输入昵称">
+                    </div>
+                </div>
+            `;
+        }
+
+        // 处理头像上传
+        function handleAvatarUpload(input, playerId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // 更新玩家数据
+                    const player = players.find(p => p.id === playerId);
+                    if (player) {
+                        player.avatar = e.target.result;
+                    }
+                    
+                    // 重新渲染玩家列表
+                    renderPlayers();
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 处理昵称输入（实时更新）
+        function handleNameInput(playerId, value) {
+            // 实时更新玩家数据
+            const player = players.find(p => p.id === playerId);
+            if (player) {
+                player.name = value;
+            }
+        }
+
+        // 处理昵称变化（失去焦点时）
+        function handleNameChange(playerId, value) {
+            // 确保数据更新
+            const player = players.find(p => p.id === playerId);
+            if (player) {
+                player.name = value.trim() || `用户 ${playerId}`;
+            }
+            
+            // 如果输入为空，使用默认名称
+            if (!value.trim()) {
+                renderPlayers();
+            }
+        }
+
+        // 随机分配玩家
+        function randomizePlayers() {
+            const randomizeBtn = document.getElementById('randomize-btn');
+            
+            // 禁用按钮防止重复点击
+            randomizeBtn.disabled = true;
+            randomizeBtn.textContent = '分配中...';
+            
+            // 添加动画效果
+            document.querySelector('.main-content').classList.add('animation');
+            
+            // 延迟执行随机分配，显示动画效果
+            setTimeout(() => {
+                // Fisher-Yates 洗牌算法
+                for (let i = players.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [players[i], players[j]] = [players[j], players[i]];
+                }
+                
+                // 重新渲染玩家列表
+                renderPlayers();
+                
+                // 恢复按钮状态
+                randomizeBtn.disabled = false;
+                randomizeBtn.textContent = '随机分配';
+                
+                // 移除动画类
+                document.querySelector('.main-content').classList.remove('animation');
+            }, 500);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化玩家数据
+            initializePlayers();
+            
+            // 渲染玩家列表
+            renderPlayers();
+            
+            // 添加随机分配按钮点击事件
+            document.getElementById('randomize-btn').addEventListener('click', randomizePlayers);
+        });
+    </script>
+</body>
+</html>
