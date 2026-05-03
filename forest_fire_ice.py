@@ -1,389 +1,236 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-文字版森林冰火人双人闯关小游戏
-实现双角色独立操控，火娃和冰娃需要合作通过迷宫关卡
+森林冰火人 - 文字版双人闯关小游戏
+主游戏入口文件
+整合所有游戏组件，实现完整的游戏流程
+
+游戏规则：
+1. 火娃（火）使用 WASD 键控制，冰娃（冰）使用 IJKL 键控制
+2. 火娃不能触碰冰池（I），冰娃不能触碰火焰池（F）
+3. 两个角色都到达终点（E）才算通关
+4. 角色不能穿过墙壁（#）
+5. 按 Q 键退出游戏，按 R 键重新开始
 """
 
 import os
 import sys
 
+# 导入游戏常量和配置
+from game_constants import (
+    EXIT_KEYS, RESTART_KEYS,
+    MESSAGE_INVALID_INPUT, MESSAGE_EMPTY_INPUT, MESSAGE_GARBAGE_INPUT
+)
 
-class ForestFireIceGame:
-    """森林冰火人游戏主类"""
+# 导入游戏逻辑组件
+from game_logic import GameLogic
+
+
+def get_single_char_input():
+    """
+    获取单个字符输入（跨平台兼容）
     
-    # 游戏地图元素定义
-    EMPTY = '.'        # 空地
-    WALL = '#'         # 墙壁
-    FIRE_POOL = 'F'    # 火焰池
-    ICE_POOL = 'I'     # 冰池
-    EXIT = 'E'         # 终点之门
-    
-    # 角色符号
-    FIRE_PLAYER = '火'  # 火娃
-    ICE_PLAYER = '冰'   # 冰娃
-    
-    # 方向定义
-    DIRECTIONS = {
-        'w': (-1, 0),  # 上
-        's': (1, 0),   # 下
-        'a': (0, -1),  # 左
-        'd': (0, 1),   # 右
-        'W': (-1, 0),
-        'S': (1, 0),
-        'A': (0, -1),
-        'D': (0, 1)
-    }
-    
-    # 第二玩家控制键（使用箭头键的替代方案）
-    # 由于控制台输入限制，使用不同的字母键
-    PLAYER2_KEYS = {
-        'i': (-1, 0),  # 上
-        'k': (1, 0),   # 下
-        'j': (0, -1),  # 左
-        'l': (0, 1),   # 右
-        'I': (-1, 0),
-        'K': (1, 0),
-        'J': (0, -1),
-        'L': (0, 1)
-    }
-    
-    def __init__(self):
-        """初始化游戏"""
-        # 固定迷宫关卡地图设计
-        # 15x15 网格地图
-        self.level_map = [
-            ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#'],
-            ['#', '.', '.', '.', '#', '.', '.', '.', '.', '.', '#', '.', '.', '.', '#'],
-            ['#', '.', '#', '.', '#', '.', 'F', '.', 'I', '.', '#', '.', '#', '.', '#'],
-            ['#', '.', '#', '.', '.', '.', '.', '.', '.', '.', '.', '.', '#', '.', '#'],
-            ['#', '.', '#', '#', '#', '.', '#', '#', '#', '.', '#', '#', '#', '.', '#'],
-            ['#', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '#'],
-            ['#', '#', '#', '.', '#', '#', '#', '.', '#', '#', '#', '.', '#', '#', '#'],
-            ['#', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '#'],
-            ['#', '.', 'I', '.', '#', '.', '.', '.', '.', '.', '#', '.', 'F', '.', '#'],
-            ['#', '.', '.', '.', '#', '.', '.', '.', '.', '.', '#', '.', '.', '.', '#'],
-            ['#', '#', '#', '.', '#', '#', '#', '.', '#', '#', '#', '.', '#', '#', '#'],
-            ['#', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '.', '#'],
-            ['#', '.', '#', '#', '#', '.', '#', '#', '#', '.', '#', '#', '#', '.', '#'],
-            ['#', '.', '.', '.', '.', '.', '.', 'E', '.', '.', '.', '.', '.', '.', '#'],
-            ['#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#', '#']
-        ]
-        
-        # 角色初始位置
-        self.fire_player_pos = [1, 1]    # 火娃初始位置 (行, 列)
-        self.ice_player_pos = [1, 13]    # 冰娃初始位置 (行, 列)
-        
-        # 游戏状态
-        self.game_over = False
-        self.game_won = False
-        self.fire_reached_exit = False
-        self.ice_reached_exit = False
-        
-    def clear_screen(self):
-        """清除控制台屏幕"""
-        os.system('cls' if os.name == 'nt' else 'clear')
-    
-    def draw_map(self):
-        """绘制游戏地图，包括边框和所有元素"""
-        self.clear_screen()
-        
-        # 打印游戏标题
-        print("=" * 45)
-        print("          森林冰火人 - 双人闯关游戏")
-        print("=" * 45)
-        print()
-        
-        # 打印控制说明
-        print("【控制说明】")
-        print(f"火娃({self.FIRE_PLAYER}): W(上) A(左) S(下) D(右)")
-        print(f"冰娃({self.ICE_PLAYER}): I(上) J(左) K(下) L(右)")
-        print("按 Q 键退出游戏")
-        print()
-        
-        # 打印地图元素说明
-        print("【地图说明】")
-        print(f"{self.WALL} 墙壁 | {self.FIRE_POOL} 火焰池(冰娃危险) | {self.ICE_POOL} 冰池(火娃危险) | {self.EXIT} 终点")
-        print()
-        
-        # 绘制地图边框和内容
-        # 顶部边框
-        print("+" + "-" * (len(self.level_map[0]) * 2 - 1) + "+")
-        
-        for i, row in enumerate(self.level_map):
-            # 左侧边框
-            line = "|"
-            for j, cell in enumerate(row):
-                # 检查当前位置是否有角色
-                if i == self.fire_player_pos[0] and j == self.fire_player_pos[1]:
-                    # 火娃位置
-                    if self.fire_reached_exit:
-                        line += f"✓{self.FIRE_PLAYER}"
-                    else:
-                        line += f" {self.FIRE_PLAYER}"
-                elif i == self.ice_player_pos[0] and j == self.ice_player_pos[1]:
-                    # 冰娃位置
-                    if self.ice_reached_exit:
-                        line += f"✓{self.ICE_PLAYER}"
-                    else:
-                        line += f" {self.ICE_PLAYER}"
-                else:
-                    # 地图元素
-                    if cell == self.WALL:
-                        line += " #"
-                    elif cell == self.FIRE_POOL:
-                        line += " F"
-                    elif cell == self.ICE_POOL:
-                        line += " I"
-                    elif cell == self.EXIT:
-                        line += " E"
-                    else:  # 空地
-                        line += " ."
+    返回:
+        用户输入的单个字符，如果输入无效则返回 None
+    """
+    try:
+        # Windows系统使用 msvcrt 模块获取单个字符
+        if os.name == 'nt':
+            import msvcrt
+            key = msvcrt.getch()
             
-            # 右侧边框
-            line += " |"
-            print(line)
+            # 处理特殊键（如箭头键，会返回两个字节）
+            if key in (b'\xe0', b'\x00'):
+                # 跳过第二个字节
+                msvcrt.getch()
+                return None
+            
+            # 尝试解码为字符串
+            try:
+                decoded_key = key.decode('utf-8')
+                return decoded_key
+            except UnicodeDecodeError:
+                # 解码失败，可能是特殊字符
+                return None
         
-        # 底部边框
-        print("+" + "-" * (len(self.level_map[0]) * 2 - 1) + "+")
-        
-        # 打印游戏状态
-        print()
-        print(f"火娃状态: {'已到达终点' if self.fire_reached_exit else '在途中'}")
-        print(f"冰娃状态: {'已到达终点' if self.ice_reached_exit else '在途中'}")
-        print()
-    
-    def is_valid_move(self, row, col):
-        """检查移动是否有效（墙壁碰撞检测）"""
-        # 检查边界
-        if row < 0 or row >= len(self.level_map):
-            return False
-        if col < 0 or col >= len(self.level_map[0]):
-            return False
-        
-        # 检查是否是墙壁
-        if self.level_map[row][col] == self.WALL:
-            return False
-        
-        return True
-    
-    def check_terrain_collision(self, player_type, row, col):
-        """检查角色与地形的碰撞（火池、冰池、终点）"""
-        terrain = self.level_map[row][col]
-        
-        # 火娃不能碰冰池
-        if player_type == 'fire' and terrain == self.ICE_POOL:
-            return False, "火娃触碰了冰池，游戏失败！"
-        
-        # 冰娃不能碰火池
-        if player_type == 'ice' and terrain == self.FIRE_POOL:
-            return False, "冰娃触碰了火焰池，游戏失败！"
-        
-        # 检查是否到达终点
-        if terrain == self.EXIT:
-            if player_type == 'fire':
-                self.fire_reached_exit = True
-            else:
-                self.ice_reached_exit = True
-        
-        return True, ""
-    
-    def move_player(self, player_type, direction):
-        """移动指定角色"""
-        # 根据角色类型获取当前位置
-        if player_type == 'fire':
-            current_pos = self.fire_player_pos
+        # 非Windows系统使用标准输入
         else:
-            current_pos = self.ice_player_pos
-        
-        # 计算新位置
-        new_row = current_pos[0] + direction[0]
-        new_col = current_pos[1] + direction[1]
-        
-        # 检查墙壁碰撞
-        if not self.is_valid_move(new_row, new_col):
-            return True, "无法移动到该位置（墙壁或边界）"
-        
-        # 检查地形碰撞
-        valid, message = self.check_terrain_collision(player_type, new_row, new_col)
-        if not valid:
-            self.game_over = True
-            return False, message
-        
-        # 更新角色位置
-        if player_type == 'fire':
-            self.fire_player_pos = [new_row, new_col]
-        else:
-            self.ice_player_pos = [new_row, new_col]
-        
-        # 检查是否两个角色都到达了终点
-        if self.fire_reached_exit and self.ice_reached_exit:
-            self.game_won = True
-        
-        return True, ""
-    
-    def process_input(self, user_input):
-        """处理用户输入"""
-        user_input = user_input.strip()
-        
-        if not user_input:
-            return True, "请输入有效指令"
-        
-        # 检查是否是退出指令
-        if user_input.lower() == 'q':
-            return False, "退出游戏"
-        
-        # 处理火娃移动 (WASD 键)
-        if user_input in self.DIRECTIONS:
-            direction = self.DIRECTIONS[user_input]
-            return self.move_player('fire', direction)
-        
-        # 处理冰娃移动 (IJKL 键)
-        if user_input in self.PLAYER2_KEYS:
-            direction = self.PLAYER2_KEYS[user_input]
-            return self.move_player('ice', direction)
-        
-        # 非法输入
-        return True, f"无效输入 '{user_input}'。请使用 WASD 控制火娃，IJKL 控制冰娃，Q 退出游戏。"
-    
-    def reset_game(self):
-        """重置游戏状态，重新开始"""
-        # 重置角色位置
-        self.fire_player_pos = [1, 1]
-        self.ice_player_pos = [1, 13]
-        
-        # 重置游戏状态
-        self.game_over = False
-        self.game_won = False
-        self.fire_reached_exit = False
-        self.ice_reached_exit = False
-    
-    def show_game_over_screen(self, message):
-        """显示游戏结束界面"""
-        self.clear_screen()
-        print("=" * 45)
-        print("              游戏结束！")
-        print("=" * 45)
-        print()
-        print(f"失败原因: {message}")
-        print()
-        print("按 R 键重新开始，按 Q 键退出游戏")
-        print()
-    
-    def show_victory_screen(self):
-        """显示胜利界面"""
-        self.clear_screen()
-        print("=" * 45)
-        print("              恭喜通关！")
-        print("=" * 45)
-        print()
-        print("火娃和冰娃都成功到达了终点！")
-        print("你们的合作非常出色！")
-        print()
-        print("按 R 键重新开始，按 Q 键退出游戏")
-        print()
-    
-    def get_user_input(self):
-        """获取用户输入（兼容不同系统）"""
-        try:
-            # 在Windows系统上使用msvcrt获取单个字符
-            if os.name == 'nt':
-                import msvcrt
-                key = msvcrt.getch()
-                # 处理特殊键（如箭头键）
-                if key in (b'\xe0', b'\x00'):
-                    msvcrt.getch()  # 跳过第二个字节
-                    return None
-                try:
-                    return key.decode('utf-8')
-                except:
-                    return None
-            else:
-                # 在非Windows系统上使用标准输入
-                return input()
-        except:
-            return None
-    
-    def run(self):
-        """运行游戏主循环"""
-        while True:
-            # 重置游戏状态
-            self.reset_game()
+            # 设置终端为原始模式以获取单个字符
+            import tty
+            import termios
             
-            # 游戏主循环
-            while not self.game_over and not self.game_won:
-                self.draw_map()
-                
-                print("请输入移动指令: ", end="", flush=True)
-                
-                # 获取用户输入
-                user_input = self.get_user_input()
-                if user_input is None:
-                    continue
-                
-                # 处理输入
-                continue_game, message = self.process_input(user_input)
-                
-                # 显示提示信息
-                if message:
-                    print(f"\n{message}")
-                    print("按任意键继续...", end="", flush=True)
-                    self.get_user_input()
-                
-                # 检查是否需要退出游戏
-                if not continue_game:
-                    if message == "退出游戏":
-                        self.clear_screen()
-                        print("感谢游玩森林冰火人！")
-                        return
+            # 获取当前终端设置
+            old_settings = termios.tcgetattr(sys.stdin)
             
-            # 游戏结束或胜利
-            if self.game_over:
-                # 查找失败原因
-                fail_message = "游戏失败"
-                # 检查火娃位置
-                if self.level_map[self.fire_player_pos[0]][self.fire_player_pos[1]] == self.ICE_POOL:
-                    fail_message = "火娃触碰了冰池，游戏失败！"
-                # 检查冰娃位置
-                elif self.level_map[self.ice_player_pos[0]][self.ice_player_pos[1]] == self.FIRE_POOL:
-                    fail_message = "冰娃触碰了火焰池，游戏失败！"
+            try:
+                # 设置终端为原始模式
+                tty.setraw(sys.stdin.fileno())
                 
-                self.show_game_over_screen(fail_message)
-            else:
-                self.show_victory_screen()
+                # 读取单个字符
+                char = sys.stdin.read(1)
+                
+                # 处理特殊字符
+                if char == '\x1b':  # ESC 键
+                    # 可能是箭头键序列，尝试读取更多字符
+                    seq = sys.stdin.read(2)
+                    if seq:
+                        return None  # 忽略箭头键等特殊键
+                    return char
+                
+                return char
             
-            # 等待用户选择
-            while True:
-                print("请选择: ", end="", flush=True)
-                choice = self.get_user_input()
-                if choice is None:
-                    continue
-                
-                choice = choice.lower()
-                if choice == 'r':
-                    # 重新开始
-                    break
-                elif choice == 'q':
-                    # 退出游戏
-                    self.clear_screen()
-                    print("感谢游玩森林冰火人！")
-                    return
-                else:
-                    print(f"\n无效输入 '{choice}'。请按 R 键重新开始，按 Q 键退出游戏。")
+            finally:
+                # 恢复终端设置
+                termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old_settings)
+    
+    except Exception:
+        # 发生任何异常，返回 None
+        return None
+
+
+def wait_for_any_key():
+    """
+    等待用户按下任意键
+    用于显示提示信息后暂停
+    """
+    print("按任意键继续...", end="", flush=True)
+    get_single_char_input()
+    print()  # 换行
 
 
 def main():
-    """主函数"""
-    try:
-        game = ForestFireIceGame()
-        game.run()
-    except KeyboardInterrupt:
-        print("\n\n游戏已中断，感谢游玩！")
-        sys.exit(0)
-    except Exception as e:
-        print(f"\n\n游戏发生错误: {e}")
-        sys.exit(1)
+    """
+    主游戏函数
+    实现完整的游戏流程：初始化 -> 游戏循环 -> 结束处理 -> 重新开始/退出
+    """
+    # 创建游戏逻辑实例
+    game_logic = GameLogic()
+    
+    # 游戏主循环（支持重新开始）
+    while True:
+        # 重置游戏状态
+        game_logic.reset_game()
+        
+        # 游戏进行中循环
+        while game_logic.is_playing():
+            # 渲染当前游戏状态
+            game_logic.render_game()
+            
+            # 提示用户输入
+            print("请输入移动指令: ", end="", flush=True)
+            
+            # 获取用户输入
+            user_input = get_single_char_input()
+            
+            # 处理输入
+            if user_input is None:
+                # 无效输入（如特殊键）
+                print(f"\n{MESSAGE_GARBAGE_INPUT}")
+                wait_for_any_key()
+                continue
+            
+            # 处理游戏输入
+            continue_game, message = game_logic.process_game_input(user_input)
+            
+            # 显示消息（如果有）
+            if message:
+                print(f"\n{message}")
+                
+                # 如果是退出游戏，不等待按键
+                if message != "退出游戏":
+                    wait_for_any_key()
+            
+            # 检查是否需要退出游戏
+            if not continue_game:
+                if message == "退出游戏":
+                    # 清屏并显示退出消息
+                    game_logic.game_renderer.clear_screen()
+                    print("感谢游玩森林冰火人！")
+                    return
+        
+        # 游戏结束处理（胜利或失败）
+        if game_logic.is_game_over():
+            # 渲染游戏结束界面
+            game_logic.render_game_over()
+            
+            # 等待用户选择（重新开始或退出）
+            while True:
+                print("请选择: ", end="", flush=True)
+                
+                # 获取用户输入
+                endgame_input = get_single_char_input()
+                
+                # 处理输入
+                if endgame_input is None:
+                    print(f"\n{MESSAGE_GARBAGE_INPUT}")
+                    print("请按 R 键重新开始，按 Q 键退出游戏")
+                    continue
+                
+                # 处理游戏结束界面的输入
+                action = game_logic.process_endgame_input(endgame_input)
+                
+                if action == 'restart':
+                    # 重新开始游戏
+                    break
+                
+                elif action == 'exit':
+                    # 退出游戏
+                    game_logic.game_renderer.clear_screen()
+                    print("感谢游玩森林冰火人！")
+                    return
+                
+                # 无效输入，继续循环
+                else:
+                    continue
+        
+        elif game_logic.is_game_won():
+            # 渲染游戏胜利界面
+            game_logic.render_victory()
+            
+            # 等待用户选择（重新开始或退出）
+            while True:
+                print("请选择: ", end="", flush=True)
+                
+                # 获取用户输入
+                endgame_input = get_single_char_input()
+                
+                # 处理输入
+                if endgame_input is None:
+                    print(f"\n{MESSAGE_GARBAGE_INPUT}")
+                    print("请按 R 键重新开始，按 Q 键退出游戏")
+                    continue
+                
+                # 处理游戏结束界面的输入
+                action = game_logic.process_endgame_input(endgame_input)
+                
+                if action == 'restart':
+                    # 重新开始游戏
+                    break
+                
+                elif action == 'exit':
+                    # 退出游戏
+                    game_logic.game_renderer.clear_screen()
+                    print("感谢游玩森林冰火人！")
+                    return
+                
+                # 无效输入，继续循环
+                else:
+                    continue
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        # 运行主游戏函数
+        main()
+    
+    except KeyboardInterrupt:
+        # 处理 Ctrl+C 中断
+        print("\n\n游戏已中断，感谢游玩！")
+        sys.exit(0)
+    
+    except Exception as e:
+        # 处理其他异常
+        print(f"\n\n游戏发生错误: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
