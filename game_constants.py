@@ -222,6 +222,39 @@ MAP_BORDER_VERTICAL = '|'
 REACHED_EXIT_MARKER = '✓'
 
 
+# ==================== 边界验证配置 ====================
+# 地图尺寸（根据 LEVEL_MAP 动态计算）
+# 注意：LEVEL_MAP 是 15x15 的固定地图
+MAP_ROWS = 15
+MAP_COLS = 15
+
+# 地图边界索引
+MIN_ROW_INDEX = 0
+MAX_ROW_INDEX = MAP_ROWS - 1
+MIN_COL_INDEX = 0
+MAX_COL_INDEX = MAP_COLS - 1
+
+# 四角位置（强制锁定，角色无法进入）
+# 这些位置都是墙壁，需要额外验证
+CORNER_POSITIONS = [
+    (MIN_ROW_INDEX, MIN_COL_INDEX),      # 左上角 (0, 0)
+    (MIN_ROW_INDEX, MAX_COL_INDEX),      # 右上角 (0, 14)
+    (MAX_ROW_INDEX, MIN_COL_INDEX),      # 左下角 (14, 0)
+    (MAX_ROW_INDEX, MAX_COL_INDEX)       # 右下角 (14, 14)
+]
+
+# 边界墙位置
+# 第0行、第14行、第0列、第14列都是边界墙
+BOUNDARY_WALL_ROWS = [MIN_ROW_INDEX, MAX_ROW_INDEX]
+BOUNDARY_WALL_COLS = [MIN_COL_INDEX, MAX_COL_INDEX]
+
+# 边界碰撞消息（更详细）
+MESSAGE_BOUNDARY_COLLISION_TOP = "无法移动：已到达地图顶部边界"
+MESSAGE_BOUNDARY_COLLISION_BOTTOM = "无法移动：已到达地图底部边界"
+MESSAGE_BOUNDARY_COLLISION_LEFT = "无法移动：已到达地图左侧边界"
+MESSAGE_BOUNDARY_COLLISION_RIGHT = "无法移动：已到达地图右侧边界"
+MESSAGE_WALL_BLOCKED = "无法移动：前方被墙壁阻挡"
+
 # ==================== 输入验证配置 ====================
 # 有效按键集合（用于快速验证）
 VALID_KEYS = set()
